@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <h1 id="library-name">Library Management System</h1>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="books">Books</button>
+    <button class="tab" data-tab="members">Members</button>
+    <button class="tab" data-tab="issue">Issue Book</button>
+    <button class="tab" data-tab="return">Return Book</button>
+    <button class="tab" data-tab="fines">Fines</button>
+    <button class="tab" data-tab="reports">Reports</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- ==================== DASHBOARD ==================== -->
+    <section id="dashboard" class="tab-content active">
+      <h2>Dashboard</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="stat-total-books">0</div>
+          <div class="stat-label">Total Books</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="stat-total-members">0</div>
+          <div class="stat-label">Total Members</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="stat-issued">0</div>
+          <div class="stat-label">Books Issued</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="stat-available">0</div>
+          <div class="stat-label">Available</div>
+        </div>
+        <div class="stat-card stat-card-warn">
+          <div class="stat-number" id="stat-overdue">0</div>
+          <div class="stat-label">Overdue</div>
+        </div>
+        <div class="stat-card stat-card-success">
+          <div class="stat-number" id="stat-fines-collected">₹0</div>
+          <div class="stat-label">Fines Collected</div>
+        </div>
+        <div class="stat-card stat-card-danger">
+          <div class="stat-number" id="stat-fines-pending">₹0</div>
+          <div class="stat-label">Fines Pending</div>
+        </div>
+      </div>
+      <h3>Recent Activity</h3>
+      <div id="activity-feed" class="activity-feed">
+        <p class="empty-state">No activity yet.</p>
+      </div>
+    </section>
+
+    <!-- ==================== BOOKS ==================== -->
+    <section id="books" class="tab-content">
+      <div class="section-header">
+        <h2>Book Records</h2>
+        <button class="btn btn-primary" onclick="openBookModal()">+ Add Book</button>
+      </div>
+      <input type="text" id="book-search" class="search-input" placeholder="Search by title, author, ISBN, or category..." oninput="renderBooks()">
+      <div class="table-wrapper">
+        <table id="books-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>ISBN</th>
+              <th>Publisher</th>
+              <th>Category</th>
+              <th>Edition</th>
+              <th>Total</th>
+              <th>Available</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="books-tbody"></tbody>
+        </table>
+      </div>
+      <p id="books-empty" class="empty-state" style="display:none;">No books found. Add your first book!</p>
+    </section>
+
+    <!-- ==================== MEMBERS ==================== -->
+    <section id="members" class="tab-content">
+      <div class="section-header">
+        <h2>Members</h2>
+        <button class="btn btn-primary" onclick="openMemberModal()">+ Add Member</button>
+      </div>
+      <input type="text" id="member-search" class="search-input" placeholder="Search by name, ID, or type..." oninput="renderMembers()">
+      <div class="table-wrapper">
+        <table id="members-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Member ID</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Type</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="members-tbody"></tbody>
+        </table>
+      </div>
+      <p id="members-empty" class="empty-state" style="display:none;">No members found. Register your first member!</p>
+    </section>
+
+    <!-- ==================== ISSUE BOOK ==================== -->
+    <section id="issue" class="tab-content">
+      <h2>Issue Book</h2>
+      <form id="issue-form" class="form-card" onsubmit="issueBook(event)">
+        <div class="form-group">
+          <label for="issue-book-select">Select Book</label>
+          <select id="issue-book-select" required>
+            <option value="">-- Choose a book --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="issue-member-select">Select Member</label>
+          <select id="issue-member-select" required onchange="updateDueDate()">
+            <option value="">-- Choose a member --</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="issue-date">Issue Date</label>
+            <input type="date" id="issue-date" required>
+          </div>
+          <div class="form-group">
+            <label for="due-date">Due Date</label>
+            <input type="date" id="due-date" required>
+          </div>
+        </div>
+        <p id="issue-info" class="info-text"></p>
+        <button type="submit" class="btn btn-primary">Issue Book</button>
+      </form>
+    </section>
+
+    <!-- ==================== RETURN BOOK ==================== -->
+    <section id="return" class="tab-content">
+      <h2>Return / Renew Book</h2>
+      <input type="text" id="return-search" class="search-input" placeholder="Search by member name, ID, or book title..." oninput="renderIssuedBooks()">
+      <div class="table-wrapper">
+        <table id="return-table">
+          <thead>
+            <tr>
+              <th>Book Title</th>
+              <th>Member</th>
+              <th>Member ID</th>
+              <th>Issue Date</th>
+              <th>Due Date</th>
+              <th>Overdue Days</th>
+              <th>Est. Fine</th>
+              <th>Renewals</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="return-tbody"></tbody>
+        </table>
+      </div>
+      <p id="return-empty" class="empty-state" style="display:none;">No books currently issued.</p>
+    </section>
+
+    <!-- ==================== FINES ==================== -->
+    <section id="fines" class="tab-content">
+      <h2>Fine Management</h2>
+      <div class="stats-grid stats-grid-small">
+        <div class="stat-card stat-card-success">
+          <div class="stat-number" id="fines-collected">₹0</div>
+          <div class="stat-label">Total Collected</div>
+        </div>
+        <div class="stat-card stat-card-danger">
+          <div class="stat-number" id="fines-pending">₹0</div>
+          <div class="stat-label">Total Pending</div>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table id="fines-table">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Member</th>
+              <th>Issue Date</th>
+              <th>Return Date</th>
+              <th>Overdue Days</th>
+              <th>Fine (₹)</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="fines-tbody"></tbody>
+        </table>
+      </div>
+      <p id="fines-empty" class="empty-state" style="display:none;">No fines recorded.</p>
+    </section>
+
+    <!-- ==================== REPORTS ==================== -->
+    <section id="reports" class="tab-content">
+      <h2>Reports & Statistics</h2>
+      <div class="reports-grid">
+        <div class="report-card">
+          <h3>Most Issued Books</h3>
+          <ol id="report-most-issued"></ol>
+          <p id="report-most-issued-empty" class="empty-state">No data yet.</p>
+        </div>
+        <div class="report-card">
+          <h3>Category Distribution</h3>
+          <ul id="report-categories"></ul>
+          <p id="report-categories-empty" class="empty-state">No data yet.</p>
+        </div>
+        <div class="report-card">
+          <h3>Most Active Members</h3>
+          <ol id="report-active-members"></ol>
+          <p id="report-active-members-empty" class="empty-state">No data yet.</p>
+        </div>
+        <div class="report-card">
+          <h3>Currently Overdue</h3>
+          <div id="report-overdue"></div>
+          <p id="report-overdue-empty" class="empty-state">No overdue books.</p>
+        </div>
+      </div>
+      <h3>Export Data</h3>
+      <div class="export-buttons">
+        <button class="btn btn-secondary" onclick="exportCSV('books')">Export Books (CSV)</button>
+        <button class="btn btn-secondary" onclick="exportCSV('transactions')">Export Transactions (CSV)</button>
+        <button class="btn btn-secondary" onclick="exportCSV('fines')">Export Fines (CSV)</button>
+      </div>
+    </section>
+
+    <!-- ==================== SETTINGS ==================== -->
+    <section id="settings" class="tab-content">
+      <h2>Settings</h2>
+      <form id="settings-form" class="form-card" onsubmit="saveSettings(event)">
+        <div class="form-group">
+          <label for="set-library-name">Library Name</label>
+          <input type="text" id="set-library-name" required>
+        </div>
+        <div class="form-group">
+          <label for="set-fine-per-day">Fine Per Day (₹)</label>
+          <input type="number" id="set-fine-per-day" min="0" step="1" required>
+        </div>
+        <h3>Loan Period (Days)</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="set-loan-student">Student</label>
+            <input type="number" id="set-loan-student" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="set-loan-faculty">Faculty</label>
+            <input type="number" id="set-loan-faculty" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="set-loan-general">General</label>
+            <input type="number" id="set-loan-general" min="1" required>
+          </div>
+        </div>
+        <h3>Max Books Allowed</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="set-max-student">Student</label>
+            <input type="number" id="set-max-student" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="set-max-faculty">Faculty</label>
+            <input type="number" id="set-max-faculty" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="set-max-general">General</label>
+            <input type="number" id="set-max-general" min="1" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </form>
+
+      <h3>Data Backup</h3>
+      <div class="export-buttons">
+        <button class="btn btn-secondary" onclick="exportBackup()">Export Backup (JSON)</button>
+        <label class="btn btn-secondary btn-file">
+          Import Backup (JSON)
+          <input type="file" id="import-file" accept=".json" onchange="importBackup(event)" hidden>
+        </label>
+        <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOOK MODAL ==================== -->
+  <div id="book-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="book-modal-title">Add Book</h3>
+        <button class="modal-close" onclick="closeBookModal()">&times;</button>
+      </div>
+      <form id="book-form" onsubmit="saveBook(event)">
+        <input type="hidden" id="book-edit-id">
+        <div class="form-group">
+          <label for="book-title">Title *</label>
+          <input type="text" id="book-title" required>
+        </div>
+        <div class="form-group">
+          <label for="book-author">Author *</label>
+          <input type="text" id="book-author" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="book-isbn">ISBN</label>
+            <input type="text" id="book-isbn">
+          </div>
+          <div class="form-group">
+            <label for="book-publisher">Publisher</label>
+            <input type="text" id="book-publisher">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="book-category">Category</label>
+            <input type="text" id="book-category">
+          </div>
+          <div class="form-group">
+            <label for="book-edition">Edition</label>
+            <input type="text" id="book-edition">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="book-copies">Total Copies *</label>
+          <input type="number" id="book-copies" min="1" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Book</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MEMBER MODAL ==================== -->
+  <div id="member-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="member-modal-title">Add Member</h3>
+        <button class="modal-close" onclick="closeMemberModal()">&times;</button>
+      </div>
+      <form id="member-form" onsubmit="saveMember(event)">
+        <input type="hidden" id="member-edit-id">
+        <div class="form-group">
+          <label for="member-name">Full Name *</label>
+          <input type="text" id="member-name" required>
+        </div>
+        <div class="form-group">
+          <label for="member-id-input">Member ID / Roll No *</label>
+          <input type="text" id="member-id-input" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="member-email">Email</label>
+            <input type="email" id="member-email">
+          </div>
+          <div class="form-group">
+            <label for="member-phone">Phone</label>
+            <input type="tel" id="member-phone">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="member-type">Membership Type *</label>
+          <select id="member-type" required>
+            <option value="student">Student</option>
+            <option value="faculty">Faculty</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Member</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MEMBER HISTORY MODAL ==================== -->
+  <div id="history-modal" class="modal">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h3 id="history-modal-title">Member History</h3>
+        <button class="modal-close" onclick="closeHistoryModal()">&times;</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Issue Date</th>
+              <th>Due Date</th>
+              <th>Return Date</th>
+              <th>Status</th>
+              <th>Fine</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+      <p id="history-empty" class="empty-state" style="display:none;">No history for this member.</p>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="modal">
+    <div class="modal-content modal-small">
+      <div class="modal-header">
+        <h3>Confirm</h3>
+        <button class="modal-close" onclick="closeConfirmModal()">&times;</button>
+      </div>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+        <button class="btn btn-danger" id="confirm-btn" onclick="">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
